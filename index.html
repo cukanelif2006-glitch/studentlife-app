@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudentLife</title>
+<style>
+body{font-family:sans-serif;background:#f3efff;margin:0;padding:24px}
+button{width:100%;padding:16px;margin:6px 0;font-size:18px;border:0;border-radius:14px;background:#6750a4;color:#fff}
+input{width:100%;padding:14px;margin:6px 0;box-sizing:border-box;border-radius:10px;border:1px solid #aaa}
+.card{background:#fff;padding:14px;margin:6px 0;border-radius:12px;display:flex;justify-content:space-between}
+.card button{width:auto;padding:4px 10px;background:none;color:#6750a4}
+h1{font-size:32px}.gizli{display:none}
+#sure{font-size:64px;font-weight:bold;text-align:center}
+</style></head><body>
+
+<div id="menu">
+<h1>🎓 StudentLife</h1><p id="ozet"></p>
+<button onclick="ac('ders')">📚 Ders Programı</button>
+<button onclick="ac('odev')">✏️ Ödev Takibi</button>
+<button onclick="ac('sinav')">📝 Sınav Takvimi</button>
+<button onclick="ac('not')">🗒️ Not Defteri</button>
+<button onclick="ac('pomodoro')">⏰ Pomodoro</button>
+<button onclick="ac('ortalama')">🧮 Not Ortalaması</button>
+</div>
+
+<div id="ekran" class="gizli">
+<h1 id="baslik"></h1><p id="bilgi"></p>
+<div id="sure" class="gizli">25:00</div>
+<input id="a"><input id="b"><input id="c">
+<button id="ekle"></button><div id="liste"></div>
+<button onclick="ac('menu')">Geri Dön</button>
+</div>
+
+<script>
+let ekran="menu",sure=1500,calisiyor=false;
+const alanlar={
+ders:["📚 Ders Programı","Ders adı","Gün","Saat","Ders Ekle"],
+odev:["✏️ Ödev Takibi","Ödev adı","Son tarih","","Ödev Ekle"],
+sinav:["📝 Sınav Takvimi","Sınav dersi","Sınav tarihi","","Sınav Ekle"],
+not:["🗒️ Not Defteri","Not başlığı","Notun","","Not Ekle"],
+ortalama:["🧮 Not Ortalaması","Ders adı","Notun (0-100)","","Not Ekle"],
+pomodoro:["⏰ Pomodoro","","","","Başlat"]};
+const $=id=>document.getElementById(id);
+const yukle=k=>JSON.parse(localStorage[k]||"[]");
+function ac(e){ekran=e;$("menu").classList.toggle("gizli",e!="menu");
+$("ekran").classList.toggle("gizli",e=="menu");
+$("ozet").textContent=`${yukle("ders").length} ders • ${yukle("odev").length} ödev • ${yukle("sinav").length} sınav`;
+if(e=="menu")return;
+let x=alanlar[e];$("baslik").textContent=x[0];
+["a","b","c"].forEach((id,i)=>{$(id).placeholder=x[i+1];$(id).value="";
+$(id).classList.toggle("gizli",!x[i+1])});
+$("ekle").textContent=x[4];
+$("sure").classList.toggle("gizli",e!="pomodoro");ciz()}
+function ciz(){let l=yukle(ekran);$("liste").innerHTML="";
+l.forEach((s,i)=>{$("liste").innerHTML+=
+`<div class="card"><span>${s}</span><button onclick="sil(${i})">Sil</button></div>`});
+if(ekran=="ortalama"&&l.length){let o=l.map(s=>+s.split("-").pop());
+$("bilgi").textContent="Ortalaman: "+(o.reduce((x,y)=>x+y)/o.length).toFixed(1)}
+else $("bilgi").textContent=""}
+function sil(i){let l=yukle(ekran);l.splice(i,1);
+localStorage[ekran]=JSON.stringify(l);ciz()}
+$("ekle").onclick=()=>{if(ekran=="pomodoro"){calisiyor=!calisiyor;
+$("ekle").textContent=calisiyor?"Duraklat":"Başlat";return}
+if(!$("a").value)return;let l=yukle(ekran);
+l.push($("a").value+" - "+$("b").value+" "+$("c").value);
+localStorage[ekran]=JSON.stringify(l);ac(ekran)};
+setInterval(()=>{if(calisiyor&&sure>0)sure--;
+$("sure").textContent=String(sure/60|0).padStart(2,"0")+":"+
+String(sure%60).padStart(2,"0")},1000);
+ac("menu");
+</script></body></html>
